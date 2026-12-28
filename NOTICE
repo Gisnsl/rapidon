@@ -1,0 +1,54 @@
+RAPIDON
+Copyright 2026 AHMED ALHRRANI (https://t.me/maho_s9)
+
+RAPIDON's own crates (crates/rapidon-*) declare
+"MIT OR Apache-2.0" in their Cargo.toml files; the workspace root,
+the Python SDK and the PyO3 package declare "Apache-2.0". That
+inconsistency is recorded here rather than silently resolved:
+before any public release the owner should pick one statement and
+apply it everywhere. The Apache License 2.0 text is in
+LICENSES/Apache-2.0.txt.
+
+----------------------------------------------------------------------
+Vendored engine: Obscura
+----------------------------------------------------------------------
+RAPIDON embeds the Obscura browser engine, vendored unmodified in
+structure at vendor/obscura (commit
+508d54ebe01904df040f5952761a2c1b672dff4a, https://github.com/h4ckf0r0day/obscura),
+licensed under the Apache License, Version 2.0. Its LICENSE file is
+preserved at vendor/obscura/LICENSE and copied to
+LICENSES/Apache-2.0.txt. RAPIDON's rapidon-engine crate is an
+adapter over Obscura's native API; the WebDriver server, network
+layer, capture layer, SDKs and CLI are RAPIDON's own code.
+
+----------------------------------------------------------------------
+Third-party Rust dependencies
+----------------------------------------------------------------------
+LICENSES/THIRD-PARTY.md is the generated inventory (regenerate with
+benchmarks/license_audit.py) of every crate in the RAPIDON workspace
+Cargo.lock — the lockfile that actually builds rapidon-driver and
+librapidon — with its license expression: 460 unique name+version
+packages at audit time (2026-12-26), 0 unresolved. The vendored
+Obscura tree's own Cargo.lock (496 packages, including obscura-cli /
+obscura-mcp dependency subtrees that RAPIDON does not build) is
+inventoried in the same file; 34 of its entries are marked
+UNRESOLVED because those exact versions are not present in the
+local cargo registry sources — they are not part of any RAPIDON
+binary built from the root workspace, whose lockfile resolves fully.
+
+Notable non-permissive-or-choice entries in the shipped set:
+- MPL-2.0 (file-level copyleft, unmodified use): cssparser,
+  cssparser-macros, selectors, dtoa-short, cooked-waker.
+- CDLA-Permissive-2.0: webpki-roots (Mozilla root store data).
+- Dual/triple-licensed with a copyleft option RAPIDON does not
+  elect: r-efi (MIT OR Apache-2.0 OR LGPL-2.1-or-later),
+  self_cell (Apache-2.0 OR GPL-2.0-only).
+- Unicode-3.0: ICU4X data/code crates.
+- BSD-3-Clause: includes the V8/deno_core binding stack.
+Everything else in the shipped set is MIT / Apache-2.0 / ISC / Zlib /
+0BSD / Unlicense / BSL-1.0 style permissive licensing.
+
+Full license texts ship inside each crate's registry source; this
+NOTICE plus LICENSES/THIRD-PARTY.md is the attribution inventory for
+binary redistribution. This file is an engineering audit, not legal
+advice.

@@ -1,0 +1,27 @@
+[package]
+name = "rapidon-capture"
+version = "0.1.0"
+edition = "2021"
+description = "RAPIDON network capture: request/response recording with filters and HAR 1.2 export, fed by rapidon-network"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["har", "network-capture", "http", "inspector"]
+categories = ["network-programming", "web-programming", "development-tools::debugging"]
+# TODO(owner, before publishing): no RAPIDON repository URL is documented
+# in this project yet, so none is invented here. After creating the repo,
+# uncomment and fill both lines (see docs/PUBLISHING.md step 0):
+# repository = "https://github.com/<owner>/<repo>"
+# homepage = "https://github.com/<owner>/<repo>"
+
+[dependencies]
+rapidon-network = { path = "../rapidon-network", version = "0.1.0" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Only the rapidon-http CLI binary uses tokio directly (current_thread
+# runtime); it is already in the tree via rapidon-network, so this adds
+# no new transitive dependency.
+tokio = { version = "1", features = ["rt", "time", "net"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"

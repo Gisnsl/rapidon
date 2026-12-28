@@ -1,0 +1,13 @@
+/target/
+/target-*/
+**/target/
+**/build/
+**/dist/
+__pycache__/
+.mypy_cache/
+.venv/
+.venv-*/
+node_modules/
+dist-*/
+release-*/
+*.pyc
