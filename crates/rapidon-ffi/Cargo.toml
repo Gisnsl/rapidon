@@ -1,0 +1,36 @@
+[package]
+name = "rapidon-ffi"
+version = "0.1.0"
+edition = "2021"
+description = "RAPIDON stable C ABI (librapidon): HTTP client (sync + callback-async) + capture/HAR over rapidon-network and rapidon-capture. Deliberately does NOT link the Obscura/V8 engine (see README in ../../cpp)."
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["ffi", "c-abi", "http-client", "har"]
+categories = ["external-ffi-bindings", "api-bindings", "network-programming"]
+# TODO(owner, before publishing): no RAPIDON repository URL is documented
+# in this project yet, so none is invented here. After creating the repo,
+# uncomment and fill both lines (see docs/PUBLISHING.md step 0):
+# repository = "https://github.com/<owner>/<repo>"
+# homepage = "https://github.com/<owner>/<repo>"
+
+
+[lib]
+name = "rapidon"
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[dependencies]
+rapidon-network = { path = "../rapidon-network", version = "0.1.0" }
+rapidon-capture = { path = "../rapidon-capture", version = "0.1.0" }
+tokio = { version = "1", features = ["rt-multi-thread", "net", "time", "sync"] }
+# Tracing facade: events are emitted for Rust embedders that install a
+# subscriber; C consumers use rapidon_set_log_callback() instead (the
+# library itself installs no subscriber and prints nothing by default).
+tracing = "0.1"
+
+
+# The `rapidon` CLI (spec section 16): HTTP/capture command line over
+# the same layers as librapidon, no V8 linked. `rapidon driver ...`
+# execs rapidon-driver.
+[[bin]]
+name = "rapidon"
+path = "src/bin/rapidon.rs"

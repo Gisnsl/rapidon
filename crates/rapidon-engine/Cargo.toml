@@ -1,0 +1,38 @@
+[package]
+name = "rapidon-engine"
+version = "0.1.0"
+edition = "2021"
+description = "RAPIDON Engine Adapter: RAPIDON's own Browser/Page/Element API over the vendored Obscura engine (Apache-2.0), isolating the rest of RAPIDON from engine internals"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["headless-browser", "browser-automation", "dom", "javascript"]
+categories = ["web-programming", "development-tools::testing", "api-bindings"]
+# TODO(owner, before publishing): no RAPIDON repository URL is documented
+# in this project yet, so none is invented here. After creating the repo,
+# uncomment and fill both lines (see docs/PUBLISHING.md step 0):
+# repository = "https://github.com/<owner>/<repo>"
+# homepage = "https://github.com/<owner>/<repo>"
+
+[dependencies]
+obscura-browser = { path = "../../vendor/obscura/crates/obscura-browser", version = "0.1.0" }
+# Already linked transitively via obscura-browser; named directly only
+# for the V8 execution watchdog (cdp_watchdog) that bounds user script.
+obscura-js = { path = "../../vendor/obscura/crates/obscura-js", version = "0.1.0" }
+obscura-net = { path = "../../vendor/obscura/crates/obscura-net", version = "0.1.0" }
+rapidon-capture = { path = "../rapidon-capture", version = "0.1.0" }
+rapidon-network = { path = "../rapidon-network", version = "0.1.0" }
+serde_json = "1"
+url = "2"
+# Already linked via the vendored engine; structured events (G9).
+tracing = "0.1"
+
+[features]
+default = ["render"]
+# Render = screenshot rasterizer + layout geometry. Disabling it
+# (cargo build --no-default-features) shrinks the driver a lot but
+# screenshot returns "unsupported operation". See README size table.
+render = ["obscura-browser/render"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+serde_json = "1"
