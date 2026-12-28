@@ -1,0 +1,6 @@
+include README.md USAGE.md pyproject.toml
+recursive-include rapidon py.typed *.pyi USAGE.md
+recursive-include rapidon/bin *
+recursive-include rapidon/other *
+global-exclude *.pyc
+prune rapidon/__pycache__

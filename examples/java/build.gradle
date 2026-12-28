@@ -1,0 +1,26 @@
+// Runnable form of RapidonRemoteExample.java: `gradle run`
+// (RAPIDON_DRIVER_URL / RAPIDON_EXAMPLE_URL as in the .java file).
+plugins {
+    id 'application'
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.seleniumhq.selenium:selenium-java:4.+'
+}
+
+application {
+    mainClass = 'RapidonRemoteExample'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['.']
+            include 'RapidonRemoteExample.java'
+        }
+    }
+}

@@ -1,0 +1,50 @@
+{
+  "version": "2027.1.0.1",
+  "version_as_named_by_developer": "2027-1-0.1",
+  "tag": "v2027.1.0.1",
+  "repository": "https://github.com/Gisnsl/rapidon",
+  "assets": [
+    {
+      "platform": "android",
+      "asset_name": "rapidon-android.tar.xz",
+      "size": 37499956,
+      "sha256": "ca4b9028b790174d2c35046fafa8cd8ba797981f0c3fa64adb153f5dfbd4a4da",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-android.tar.xz"
+    },
+    {
+      "platform": "linux-arm64",
+      "asset_name": "rapidon-linux-arm64.tar.xz",
+      "size": 40654432,
+      "sha256": "fe3741ddac41126ab8424461b80a488370bf5cd3d578a54b5a13c80f6a23f15e",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-linux-arm64.tar.xz"
+    },
+    {
+      "platform": "linux-x86_64",
+      "asset_name": "rapidon-linux-x86_64.tar.xz",
+      "size": 44727944,
+      "sha256": "4a6392d4b269dfaaa57f5a31217493984a0e27d0a954b01f6f0b2f71725bed30",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-linux-x86_64.tar.xz"
+    },
+    {
+      "platform": "macos",
+      "asset_name": "rapidon-macos.tar.xz",
+      "size": 39247660,
+      "sha256": "13960d1bbd8d49d56e7010bc6c8c0e6e64b695bfbea0c5a905f7656991bc6f3a",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-macos.tar.xz"
+    },
+    {
+      "platform": "windows",
+      "asset_name": "rapidon-windows.tar.xz",
+      "size": 43631476,
+      "sha256": "8bf178ea7a075e4194d672652e422ac815ae3666484a92b25f75f60d2745f300",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-windows.tar.xz"
+    },
+    {
+      "platform": "source",
+      "asset_name": "rapidon-source-2027.1.0.1.tar.xz",
+      "size": 19498556,
+      "sha256": "1a2c96992475c4a18fad26e5f344f411343a718c0ac8380dd1596f6e1389d9d2",
+      "download_url": "https://github.com/Gisnsl/rapidon/releases/download/v2027.1.0.1/rapidon-source-2027.1.0.1.tar.xz"
+    }
+  ]
+}
