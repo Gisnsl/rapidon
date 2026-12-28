@@ -1,0 +1,32 @@
+[package]
+name = "rapidon-webdriver"
+version = "0.1.0"
+edition = "2021"
+description = "rapidon-driver: RAPIDON's own W3C WebDriver server over rapidon-engine (no Selenium, no ChromeDriver, no external Chromium)"
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+keywords = ["webdriver", "browser-automation", "headless-browser", "selenium", "cdp"]
+categories = ["development-tools::testing", "web-programming::http-server", "command-line-utilities"]
+# TODO(owner, before publishing): no RAPIDON repository URL is documented
+# in this project yet, so none is invented here. After creating the repo,
+# uncomment and fill both lines (see docs/PUBLISHING.md step 0):
+# repository = "https://github.com/<owner>/<repo>"
+# homepage = "https://github.com/<owner>/<repo>"
+
+[[bin]]
+name = "rapidon-driver"
+path = "src/main.rs"
+
+[dependencies]
+rapidon-engine = { path = "../rapidon-engine", version = "0.1.0", default-features = false }
+serde_json = "1"
+base64 = "0.22"
+# Already linked into the driver via the engine's HTTP stack; used
+# directly only to inflate Selenium's file-upload zip.
+flate2 = "1"
+tracing = "0.1"
+tokio = { version = "1", features = ["rt", "time", "net", "sync", "macros", "signal"] }
+
+[features]
+default = ["render"]
+render = ["rapidon-engine/render"]
