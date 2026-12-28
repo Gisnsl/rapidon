@@ -1,0 +1,76 @@
+[build-system]
+# 2027.1.0.1 smart download: the PyPI wheel (py3-none-any) is the
+# light pure-Python SDK + embedded Rust source under
+# rapidon/other/source_code/ (self-build fallback) + the embedded
+# GitHub Release manifest (rapidon/_manifest.py). NO driver binaries
+# inside: first run downloads the platform archive from GitHub
+# Releases, verifies SHA-256, and caches it. Extras
+# rapidon[android|windows|linux-arm64|linux-x86_64|macos] pull tiny
+# rapidon-bin-<platform> marker packages pinning that download.
+# No native extension is compiled at install time, so no maturin:
+# wheels are assembled by tools/build_wheel.py --mode pypi (stdlib
+# only); this setuptools config covers `pip install .` from a
+# staged tree.
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rapidon"
+version = "2027.1.0.1"
+description = "RAPIDON: native headless browser + own W3C WebDriver driver + HTTP automation. Selenium-shaped API (from rapidon.norender import webdriver, By), no ChromeDriver, no external Chromium, no Node at runtime."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "AhmedAlhrrani" }]
+keywords = ["webdriver", "selenium", "headless", "browser-automation", "bidi", "cdp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Internet :: WWW/HTTP :: Browsers",
+]
+# Zero runtime dependencies. Selenium is optional and lazily
+# imported (only rapidon.norender/render driver creation needs it):
+# pip install selenium
+dependencies = []
+
+# Marker packages contain no binary; they pin the first-run,
+# SHA-256-verified driver download to one platform (the download
+# happens at first run, not during pip install).
+[project.optional-dependencies]
+android = ["rapidon-bin-android==2027.1.0.1"]
+windows = ["rapidon-bin-windows==2027.1.0.1"]
+linux-arm64 = ["rapidon-bin-linux-arm64==2027.1.0.1"]
+linux-x86_64 = ["rapidon-bin-linux-x86_64==2027.1.0.1"]
+macos = ["rapidon-bin-macos==2027.1.0.1"]
+
+[project.urls]
+Homepage = "https://github.com/Gisnsl/rapidon"
+Repository = "https://github.com/Gisnsl/rapidon"
+Developer = "https://t.me/maho_s9"
+
+[tool.setuptools]
+packages = ["rapidon"]
+
+[tool.setuptools.package-data]
+rapidon = [
+    "py.typed",
+    "*.pyi",
+    "USAGE.md",
+    "other/source_code/**/*",
+]
+
+[tool.mypy]
+python_version = "3.10"  # mypy floor; runtime supports 3.9+
+warn_unused_ignores = false
+ignore_missing_imports = true
