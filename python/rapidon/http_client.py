@@ -47,7 +47,7 @@ except Exception:  # source checkout without a native build
 __all__ = ["Response", "Session", "request", "get", "post", "put",
            "delete", "head", "patch", "native_available"]
 
-_DEFAULT_HEADERS = {"User-Agent": "rapidon-python/2027.1.0.3",
+_DEFAULT_HEADERS = {"User-Agent": "rapidon-python/2027.1.0.4",
                     "Accept-Encoding": "gzip, deflate"}
 
 
