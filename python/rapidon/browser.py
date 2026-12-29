@@ -2177,15 +2177,19 @@ def _wait_ready(base_url: str, process: subprocess.Popen,
 def _w3c_proxy(proxy: str) -> dict[str, Any]:
     parsed = urllib.parse.urlparse(proxy)
     scheme = parsed.scheme.lower()
-    if scheme not in ("http", "https", "socks5", "socks4"):
+    if scheme not in ("http", "https", "socks5", "socks5h",
+                      "socks4", "socks4a"):
         raise DriverNotFoundError(
             f"unsupported proxy scheme in {proxy!r}; expected "
-            f"http://, https:// or socks5://")
+            f"http://, https://, socks5:// or socks5h://")
     host_port = parsed.netloc.rsplit("@", 1)[-1]
     w3c_proxy: dict[str, Any] = {"proxyType": "manual"}
     if scheme.startswith("socks"):
         w3c_proxy["socksProxy"] = host_port
-        w3c_proxy["socksVersion"] = 5 if scheme == "socks5" else 4
+        # W3C has no remote-DNS flag: socks5h/socks4a keep their
+        # meaning in rapidon:options.proxy, which the driver
+        # applies after this standard capability.
+        w3c_proxy["socksVersion"] = 5 if scheme.startswith("socks5") else 4
     else:
         w3c_proxy["httpProxy"] = host_port
         w3c_proxy["sslProxy"] = host_port
