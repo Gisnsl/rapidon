@@ -94,7 +94,7 @@ def __getattr__(name: str):  # PEP 562: lazy variant submodules
         return importlib.import_module(f".{name}", __name__)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
-__version__ = "2027.1.0.3"
+__version__ = "2027.1.0.4"
 
 __all__ = [
     "__version__",
