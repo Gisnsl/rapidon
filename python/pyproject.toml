@@ -16,13 +16,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rapidon"
-version = "2027.1.0.1"
-description = "RAPIDON: native headless browser + own W3C WebDriver driver + HTTP automation. Selenium-shaped API (from rapidon.norender import webdriver, By), no ChromeDriver, no external Chromium, no Node at runtime."
+version = "2027.1.0.3"
+description = "RAPIDON: native headless browser + own W3C WebDriver driver + HTTP automation. Familiar WebDriver API (from rapidon.norender import webdriver, By) implemented by RAPIDON itself: no Selenium, no ChromeDriver, no Chromium, no Node at runtime."
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "Apache-2.0" }
 authors = [{ name = "AhmedAlhrrani" }]
-keywords = ["webdriver", "selenium", "headless", "browser-automation", "bidi", "cdp"]
+keywords = ["webdriver", "headless-browser", "browser-automation", "selenium-alternative", "cdp", "bidi", "rust", "python", "headless", "automation"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
@@ -39,20 +39,19 @@ classifiers = [
     "Topic :: Software Development :: Testing",
     "Topic :: Internet :: WWW/HTTP :: Browsers",
 ]
-# Zero runtime dependencies. Selenium is optional and lazily
-# imported (only rapidon.norender/render driver creation needs it):
-# pip install selenium
+# Zero runtime dependencies: no Selenium, no ChromeDriver, no
+# Chromium. The WebDriver client is RAPIDON's own.
 dependencies = []
 
 # Marker packages contain no binary; they pin the first-run,
 # SHA-256-verified driver download to one platform (the download
 # happens at first run, not during pip install).
 [project.optional-dependencies]
-android = ["rapidon-bin-android==2027.1.0.1"]
-windows = ["rapidon-bin-windows==2027.1.0.1"]
-linux-arm64 = ["rapidon-bin-linux-arm64==2027.1.0.1"]
-linux-x86_64 = ["rapidon-bin-linux-x86_64==2027.1.0.1"]
-macos = ["rapidon-bin-macos==2027.1.0.1"]
+android = ["rapidon-bin-android==2027.1.0.3"]
+windows = ["rapidon-bin-windows==2027.1.0.3"]
+linux-arm64 = ["rapidon-bin-linux-arm64==2027.1.0.3"]
+linux-x86_64 = ["rapidon-bin-linux-x86_64==2027.1.0.3"]
+macos = ["rapidon-bin-macos==2027.1.0.3"]
 
 [project.urls]
 Homepage = "https://github.com/Gisnsl/rapidon"
