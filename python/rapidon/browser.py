@@ -276,8 +276,9 @@ class Element:
     def click(self) -> None:
         self._cmd("POST", "/click", {})
 
-    def send_keys(self, text: str) -> None:
-        self._cmd("POST", "/value", {"text": str(text)})
+    def send_keys(self, *values: Any) -> None:
+        self._cmd("POST", "/value",
+                  {"text": "".join(str(v) for v in values)})
 
     def clear(self) -> None:
         self._cmd("POST", "/clear", {})
@@ -1531,20 +1532,31 @@ class ActionChains:
     silently dropped or simulated.
     """
 
-    def __init__(self, page: Page):
-        self._page = page
+    def __init__(self, page: Any):
+        # Accept a Page, a Browser, or a RapidonDriver (all expose
+        # the session page); Selenium-shaped usage passes the driver.
+        self._page = getattr(page, "page", page)
         self._pointer: list[dict[str, Any]] = []
         self._keys: list[dict[str, Any]] = []
         self._wheel: list[dict[str, Any]] = []
+        # Insertion order across sources, so build() can align the
+        # parallel W3C ticks with the order actions were chained in.
+        self._order: list[tuple[str, bool]] = []
+
+    def _add(self, source: str, action: dict[str, Any],
+             pause: bool = False) -> None:
+        {"pointer": self._pointer, "key": self._keys,
+         "wheel": self._wheel}[source].append(action)
+        self._order.append((source, pause))
 
     def move_to_element(self, element: Element) -> "ActionChains":
-        self._pointer.append({
+        self._add("pointer", {
             "type": "pointerMove", "duration": 0,
             "origin": {ELEMENT_KEY: element.id}, "x": 0, "y": 0})
         return self
 
     def move_by_offset(self, x: int, y: int) -> "ActionChains":
-        self._pointer.append({
+        self._add("pointer", {
             "type": "pointerMove", "duration": 0,
             "origin": "pointer", "x": x, "y": y})
         return self
@@ -1552,18 +1564,18 @@ class ActionChains:
     def click(self, element: Element | None = None) -> "ActionChains":
         if element is not None:
             self.move_to_element(element)
-        self._pointer.append({"type": "pointerDown", "button": 0})
-        self._pointer.append({"type": "pointerUp", "button": 0})
+        self._add("pointer", {"type": "pointerDown", "button": 0})
+        self._add("pointer", {"type": "pointerUp", "button": 0})
         return self
 
     def click_and_hold(self, element: Element | None = None) -> "ActionChains":
         if element is not None:
             self.move_to_element(element)
-        self._pointer.append({"type": "pointerDown", "button": 0})
+        self._add("pointer", {"type": "pointerDown", "button": 0})
         return self
 
     def release(self) -> "ActionChains":
-        self._pointer.append({"type": "pointerUp", "button": 0})
+        self._add("pointer", {"type": "pointerUp", "button": 0})
         return self
 
     def double_click(self, element: Element | None = None) -> "ActionChains":
@@ -1572,8 +1584,8 @@ class ActionChains:
     def context_click(self, element: Element | None = None) -> "ActionChains":
         if element is not None:
             self.move_to_element(element)
-        self._pointer.append({"type": "pointerDown", "button": 2})
-        self._pointer.append({"type": "pointerUp", "button": 2})
+        self._add("pointer", {"type": "pointerDown", "button": 2})
+        self._add("pointer", {"type": "pointerUp", "button": 2})
         return self
 
     def drag_and_drop(self, source: Element,
@@ -1582,22 +1594,22 @@ class ActionChains:
                 .move_to_element(target).release())
 
     def key_down(self, key: str) -> "ActionChains":
-        self._keys.append({"type": "keyDown", "value": key})
+        self._add("key", {"type": "keyDown", "value": key})
         return self
 
     def key_up(self, key: str) -> "ActionChains":
-        self._keys.append({"type": "keyUp", "value": key})
+        self._add("key", {"type": "keyUp", "value": key})
         return self
 
     def send_keys(self, text: str) -> "ActionChains":
         for char in str(text):
-            self._keys.append({"type": "keyDown", "value": char})
-            self._keys.append({"type": "keyUp", "value": char})
+            self._add("key", {"type": "keyDown", "value": char})
+            self._add("key", {"type": "keyUp", "value": char})
         return self
 
     def move_to_element_with_offset(self, element: Element,
                                     x: int, y: int) -> "ActionChains":
-        self._pointer.append({
+        self._add("pointer", {
             "type": "pointerMove", "duration": 0,
             "origin": {ELEMENT_KEY: element.id}, "x": x, "y": y})
         return self
@@ -1615,14 +1627,14 @@ class ActionChains:
     def scroll_by_amount(self, delta_x: int,
                          delta_y: int) -> "ActionChains":
         """Wheel scroll by (delta_x, delta_y) at the viewport origin."""
-        self._wheel.append({
+        self._add("wheel", {
             "type": "scroll", "x": 0, "y": 0,
             "deltaX": int(delta_x), "deltaY": int(delta_y)})
         return self
 
     def scroll_to_element(self, element: Element) -> "ActionChains":
         rect = element.rect
-        self._wheel.append({
+        self._add("wheel", {
             "type": "scroll",
             "x": int(rect.get("x") or 0), "y": int(rect.get("y") or 0),
             "deltaX": 0, "deltaY": int(rect.get("height") or 0)})
@@ -1630,28 +1642,62 @@ class ActionChains:
 
     def pause(self, seconds: float) -> "ActionChains":
         duration = int(seconds * 1000)
-        self._pointer.append({"type": "pause", "duration": duration})
-        self._keys.append({"type": "pause", "duration": duration})
+        self._add("pointer", {"type": "pause", "duration": duration}, True)
+        self._add("key", {"type": "pause", "duration": duration}, True)
         if self._wheel:
-            self._wheel.append({"type": "pause", "duration": duration})
+            self._add("wheel", {"type": "pause", "duration": duration}, True)
         return self
+
+    def _aligned(self) -> dict[str, list[dict[str, Any]]]:
+        """Per-source actions padded so parallel W3C ticks follow the
+        order actions were chained in.
+
+        Without padding every source starts at tick 0, so in
+        ``click(el).send_keys("abc")`` the first keyDown lands before
+        the click's pointerDown focuses the field and is lost. A
+        single-source chain needs no padding and stays byte-identical.
+        """
+        lists = {"pointer": self._pointer, "key": self._keys,
+                  "wheel": self._wheel}
+        if sum(bool(actions) for actions in lists.values()) <= 1:
+            return {name: list(actions) for name, actions in lists.items()}
+        aligned: dict[str, list[dict[str, Any]]] = {
+            name: [] for name in lists}
+        index = {name: 0 for name in lists}
+        last_tick = 0
+        for name, is_pause in self._order:
+            actions = aligned[name]
+            if is_pause:
+                # pause() already lands in every source; aligning it
+                # would only pad the others with zero pauses.
+                actions.append(lists[name][index[name]])
+                index[name] += 1
+                continue
+            tick = max(len(actions), last_tick)
+            while len(actions) < tick:
+                actions.append({"type": "pause", "duration": 0})
+            actions.append(lists[name][index[name]])
+            index[name] += 1
+            last_tick = tick
+        return aligned
 
     def build(self) -> list[dict[str, Any]]:
         """The W3C actions payload (for inspection/testing)."""
+        aligned = self._aligned()
         sources: list[dict[str, Any]] = []
-        if self._pointer:
+        if aligned["pointer"]:
             sources.append({
                 "type": "pointer", "id": "rapidon-pointer",
                 "parameters": {"pointerType": "mouse"},
-                "actions": list(self._pointer)})
-        if self._keys:
+                "actions": aligned["pointer"]})
+        if aligned["key"]:
             sources.append({
                 "type": "key", "id": "rapidon-keys",
-                "actions": list(self._keys)})
-        if self._wheel:
+                "actions": aligned["key"]})
+        if aligned["wheel"]:
             sources.append({
                 "type": "wheel", "id": "rapidon-wheel",
-                "actions": list(self._wheel)})
+                "actions": aligned["wheel"]})
         return sources
 
     def perform(self) -> None:
@@ -1659,6 +1705,7 @@ class ActionChains:
         self._pointer.clear()
         self._keys.clear()
         self._wheel.clear()
+        self._order.clear()
 
 
 class Browser:
@@ -1714,6 +1761,16 @@ class Browser:
 
     def find_elements(self, by: str, value: str) -> list[Element]:
         return self._page.find_elements(by, value)
+
+    @property
+    def requests(self) -> list[CapturedRequest]:
+        """In-engine captured requests (same as ``page.requests``)."""
+        return self._page.requests
+
+    @property
+    def responses(self) -> list[CapturedResponse]:
+        """In-engine captured responses (same as ``page.responses``)."""
+        return self._page.responses
 
     def execute_script(self, script: str, *args: Any) -> Any:
         return self._page.execute_script(script, *args)
@@ -1879,6 +1936,10 @@ class Browser:
 
     def get_log(self, log_type: str = "browser") -> list[dict[str, Any]]:
         return self._page.get_log(log_type)
+
+    @property
+    def log_types(self) -> list[str]:
+        return self._page.log_types()
 
     def add_virtual_authenticator(self, **kwargs: Any) -> str:
         return self._page.add_virtual_authenticator(**kwargs)
