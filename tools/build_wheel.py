@@ -183,6 +183,11 @@ def write_wheel(stage: Path, out: Path, version: str,
                 extra_metadata: str = "",
                 top_level: str = "rapidon") -> Path:
     dist_info = f"{dist_name.replace('-', '_')}-{version}.dist-info"
+    hashtags = ("\n\n---\n\n#webdriver #headless-browser "
+                "#browser-automation #selenium-alternative #cdp "
+                "#bidi #rust #python #rapidon\n")
+    if "#rapidon" not in readme:
+        readme = readme.rstrip("\n") + "\n" + hashtags
     metadata = (
         "Metadata-Version: 2.1\n"
         f"Name: {dist_name}\n"
@@ -195,6 +200,9 @@ def write_wheel(stage: Path, out: Path, version: str,
         + "\n"
         "Author: AhmedAlhrrani\n"
         "License: Apache-2.0\n"
+        "Keywords: webdriver, headless-browser, "
+        "browser-automation, selenium-alternative, cdp, bidi, "
+        "rust, python, headless, automation\n"
         "Requires-Python: >=3.9\n"
         "Project-URL: Homepage, https://github.com/Gisnsl/rapidon\n"
         "Project-URL: Repository, https://github.com/Gisnsl/rapidon\n"
@@ -381,10 +389,13 @@ def load_manifest(repo: Path, version: str) -> dict:
     namespace: dict = {}
     exec(compile(path.read_text(encoding="utf-8"), str(path), "exec"),
          namespace)
-    if namespace.get("VERSION") != version:
+    # Manifest VERSION is the GitHub *asset* release the driver
+    # archives come from; a corrective package release (e.g.
+    # 2027.1.0.2/.3, SDK-only fixes) legitimately reuses the
+    # 2027.1.0.1 assets, so it need not equal the package version.
+    if not namespace.get("VERSION"):
         raise SystemExit(
-            f"manifest version {namespace.get('VERSION')!r} != "
-            f"package version {version!r}; rebuild release assets")
+            "manifest has no VERSION; rebuild release assets")
     assets = namespace.get("ASSETS") or {}
     missing = [p for p in PLATFORMS
                if not (assets.get(p) or {}).get("sha256")]
