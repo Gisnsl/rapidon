@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="RAPIDON" width="100%">
+  <img src="https://raw.githubusercontent.com/Gisnsl/rapidon/main/assets/banner.svg" alt="RAPIDON" width="100%">
 </p>
 <p align="center">
-  <img src="assets/icon.svg" alt="RAPIDON icon" width="96">
+  <img src="https://raw.githubusercontent.com/Gisnsl/rapidon/main/assets/icon.svg" alt="RAPIDON icon" width="96">
 </p>
 
 # RAPIDON
@@ -31,7 +31,7 @@ comparison table below and `docs/WPT.md` / `docs/BENCHMARK.md`).
 
 ```bash
 pip install rapidon            # light SDK; driver downloads on first run
-pip install selenium           # only for the Selenium-shaped API
+# No Selenium, no ChromeDriver, no Chromium — RAPIDON's own client.
 ```
 
 **Smart download — no binaries inside the wheel.** `pip install
@@ -67,7 +67,7 @@ Without an extra, the platform is auto-detected (`sys.platform` +
 "android"`, `$ANDROID_ROOT`, or a Termux `$PREFIX`). Full guide:
 [`USAGE.md`](USAGE.md) (also inside the wheel as `rapidon/USAGE.md`).
 
-## Quick start (Selenium-shaped, the settled API)
+## Quick start (the settled API — no Selenium)
 
 ```python
 from rapidon.norender import webdriver, By, Keys, Select
@@ -88,9 +88,12 @@ driver.quit()
 `norender` is the small, fast build (screenshot/print refuse
 honestly with `unsupported operation`); `render` adds
 screenshot/print-to-PDF. Switching is one import line — the other
-variant is never substituted silently. The native API
-(`rapidon.launch()`, `rapidon.get()`, async, BiDi, CDP, HAR) needs
-no Selenium at all; see `USAGE.md` and `examples/`.
+variant is never substituted silently. **No Selenium, no
+ChromeDriver, no Chromium**: `webdriver.Rapidon()`, `By`, `Keys`,
+`Select`, `WebDriverWait`, `expected_conditions`, `exceptions`,
+`ActionChains` and `Options` are all RAPIDON's own implementations.
+The native API (`rapidon.launch()`, `rapidon.get()`, async, BiDi,
+CDP, HAR) is there too; see `USAGE.md` and `examples/`.
 
 ## Measured comparison (not marketing)
 
@@ -297,16 +300,7 @@ driver = webdriver.Remote("http://127.0.0.1:4444", options=Options())
 # driver.capabilities["browserName"] == "rapidon"  (honest identity)
 ```
 
-Or one call (needs `pip install selenium`; spawns the driver on a
-free port, waits for `/status`, `quit()` also kills the driver):
-
-```python
-import rapidon
-driver = rapidon.selenium_driver(allow_private_network=True)  # webdriver.Remote
-driver.get("http://127.0.0.1:8931/"); driver.quit()  # no driver left running
-```
-
-Or exactly like Selenium, with the variant chosen by the import —
+The familiar WebDriver usage, with the variant chosen by the import —
 `norender` is the small/fast default build, `render` adds
 screenshot/PDF; swapping that one line is the only change:
 
@@ -330,8 +324,8 @@ The variant binary (`rapidon-driver-norender` /
 a checkout's `target/` — and if it is not found the error lists every
 location searched; the other variant is never substituted silently.
 `Driver()` is an alias entry point (`from rapidon.norender import
-Driver`). Needs `pip install selenium` (not a RAPIDON dependency);
-for loopback/private test servers pass
+Driver`). No Selenium, no ChromeDriver, no Chromium — the client
+is RAPIDON's own. For loopback/private test servers pass
 `webdriver.Rapidon(allow_private_network=True)`.
 
 ## Tests
@@ -372,3 +366,7 @@ use `~/workspace/tools/venv-rea-pwntools/bin/python`.)
   run (help/HTTPS-HTTP2/session); full device smoke pending.
   Windows: Wine 23/23 only, real Windows unverified. Linux aarch64:
   qemu 22/22 only. Publishing is the owner's hand.
+
+---
+
+#webdriver #headless-browser #browser-automation #selenium-alternative #cdp #bidi #rust #python #rapidon
