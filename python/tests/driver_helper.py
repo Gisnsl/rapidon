@@ -23,8 +23,12 @@ def driver_binary() -> str | None:
         shutil.which("rapidon-driver")
     if candidate and Path(candidate).is_file():
         return candidate
-    for rel in ("target/release/rapidon-driver",
-                "target/release-dist/rapidon-driver"):
+    # Prefer the release-dist build: target/release can hold a
+    # stale driver from an older round (it returned the pre-round-9
+    # proxy capability {"proxyType": "direct"} and failed
+    # test_proxy_per_session against current source).
+    for rel in ("target/release-dist/rapidon-driver",
+                "target/release/rapidon-driver"):
         path = Path(__file__).resolve().parents[2] / rel
         if path.is_file() and os.access(path, os.X_OK):
             return str(path)
