@@ -16,7 +16,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rapidon"
-version = "2027.1.0.3"
+version = "2027.1.0.4"
 description = "RAPIDON: native headless browser + own W3C WebDriver driver + HTTP automation. Familiar WebDriver API (from rapidon.norender import webdriver, By) implemented by RAPIDON itself: no Selenium, no ChromeDriver, no Chromium, no Node at runtime."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -47,11 +47,11 @@ dependencies = []
 # SHA-256-verified driver download to one platform (the download
 # happens at first run, not during pip install).
 [project.optional-dependencies]
-android = ["rapidon-bin-android==2027.1.0.3"]
-windows = ["rapidon-bin-windows==2027.1.0.3"]
-linux-arm64 = ["rapidon-bin-linux-arm64==2027.1.0.3"]
-linux-x86_64 = ["rapidon-bin-linux-x86_64==2027.1.0.3"]
-macos = ["rapidon-bin-macos==2027.1.0.3"]
+android = ["rapidon-bin-android==2027.1.0.4"]
+windows = ["rapidon-bin-windows==2027.1.0.4"]
+linux-arm64 = ["rapidon-bin-linux-arm64==2027.1.0.4"]
+linux-x86_64 = ["rapidon-bin-linux-x86_64==2027.1.0.4"]
+macos = ["rapidon-bin-macos==2027.1.0.4"]
 
 [project.urls]
 Homepage = "https://github.com/Gisnsl/rapidon"
