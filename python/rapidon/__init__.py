@@ -80,21 +80,21 @@ from .exceptions import (BiDiException, CDPException,
                          WebDriverException, WebDriverTimeoutException)
 from .http_client import (Response, Session, delete, get, head,
                           native_available, patch, post, put, request)
-from .selenium_driver import selenium_driver
+from .webdriver_api import Options, RapidonDriver
 from .wait import WebDriverWait, expected_conditions
 
 
 def __getattr__(name: str):  # PEP 562: lazy variant submodules
     # `rapidon.norender` / `rapidon.render` (Selenium-style usage,
     # variant chosen by import) load on first access so importing
-    # rapidon itself stays light and Selenium-free.
+    # rapidon itself stays light.
     if name in ("norender", "render"):
         import importlib
 
         return importlib.import_module(f".{name}", __name__)
     raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
-__version__ = "2027.1.0.1"
+__version__ = "2027.1.0.3"
 
 __all__ = [
     "__version__",
@@ -106,7 +106,7 @@ __all__ = [
     "CapturedRequest", "CapturedResponse", "CaptureRequest",
     "CaptureResponse", "NavigationResult", "Headers", "WebSocketEvent",
     # Browser (sync)
-    "launch", "selenium_driver", "Browser", "Page", "Element", "By",
+    "launch", "RapidonDriver", "Options", "Browser", "Page", "Element", "By",
     "Keys", "Profile",
     "ActionChains", "Alert", "Select", "ShadowRoot",
     # Page objects, retry/capture waits, HAR
